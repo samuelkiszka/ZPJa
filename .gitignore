@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/
+runs/
+*.sif
+*.sbox/
+singularity/build/
+*.o[0-9]*
+*.e[0-9]*
+*.tmp

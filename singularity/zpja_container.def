@@ -1,0 +1,28 @@
+Bootstrap: docker
+# pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime, linux/amd64
+From: pytorch/pytorch@sha256:c8268a92a69bd500f8be0e665b2630ee006dadaf7bfbc24249141b15ff622755
+
+%files
+    requirements.txt /opt/zpja/requirements.txt
+
+%post
+    set -eu
+    /opt/conda/bin/python -m pip install --no-cache-dir -r /opt/zpja/requirements.txt
+    mkdir -p /workspace /results /prepared
+
+%environment
+    export PATH=/opt/conda/bin:$PATH
+    export PYTHONUNBUFFERED=1
+    export PYTHONDONTWRITEBYTECODE=1
+    export TOKENIZERS_PARALLELISM=false
+
+%test
+    /opt/conda/bin/python -c 'import torch, numpy, pandas, datasets; assert torch.__version__.startswith("2.5.1"); assert torch.version.cuda == "12.4"; print("ZPJa dependencies verified")'
+
+%runscript
+    exec /opt/conda/bin/python -u "$@"
+
+%labels
+    Project ZPJa-memorization
+    Torch 2.5.1
+    CUDA 12.4
