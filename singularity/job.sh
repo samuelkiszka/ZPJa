@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -N zpja_train
-#PBS -l 'select=1:ncpus=16:mem=32gb:ngpus=1:gpu_mem=8gb:gpu_cap="sm_75,sm_80,sm_90":cuda_version=12.4:scratch_local=64gb'
-#PBS -l walltime=24:00:00
+#PBS -l 'select=1:ncpus=2:mem=32gb:ngpus=1:gpu_mem=8gb:gpu_cap="sm_75,sm_80,sm_90":scratch_local=32gb'
+#PBS -l walltime=8:00:00
 #PBS -j oe
 set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-${PBS_O_WORKDIR:?Submit from the project root}}"
