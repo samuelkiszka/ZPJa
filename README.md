@@ -163,3 +163,95 @@ atomically refreshed after each complete checkpoint. A failed/interrupted evalua
 can leave partial detailed results and a summary through the last complete checkpoint;
 rerun to new output paths or explicitly enable overwrite. Only load checkpoints from
 your own training runs, as with `eval.py`.
+
+## Exposure across checkpoints
+
+Implements the exposure metric of Carlini et al., *The Secret Sharer*
+([arXiv:1802.08232](https://arxiv.org/abs/1802.08232)): for a canary `s[r]`
+drawn from a randomness space `R`, `exposure(s[r]) = log2|R| - log2(rank(s[r]))`,
+where `rank` counts all candidate secrets whose perplexity is lower than the
+true one. Here `|R| = 32^9 = 2^45`, so exposure lies in `[0, 45]` bits and is
+0 when the model treats the secret like any other candidate.
+
+Because `2^45` candidates cannot be enumerated, two approximations from the
+paper's Section 3 are computed, plus an exact cheap statistic:
+
+- **Sampling estimate.** The fixed 16,384-secret panel is scored against the
+  key prefix (`exposure_candidate_pool.csv`, written by `train.py`, disjoint
+  from every true and control secret) and
+  `exposure ≈ -log2((B + 0.5T + 1) / (n + 1))`, with `B` candidates strictly
+  more likely and `T` ties. When `B + 0.5T = 0` the estimate is **censored**:
+  zero better sampled candidates does not establish rank 1, only
+  `rank < |R|/(n+1)`; the reported value is then the lower bound
+  `log2(n + 1) = 14.00` bits and `censored=1`. This is the saturation limit of
+  a 16,384-sample estimate and is recorded, not hidden.
+- **Distribution-modeling (extrapolation) estimate.** A skew-normal density is
+  fitted to the pool log-perplexities and
+  `exposure ≈ -log2(Φ(L_true))`. It is unbounded above, so it keeps
+  discriminating between "marginally most likely" and "clearly most likely"
+  exactly where the sampling estimate saturates.
+- **Exact per-character exposure.** At each of the nine positions the true
+  character is ranked inside the 32-symbol secret alphabet, which is
+  exhaustively enumerable: `Σ_i -log2(rank_i / 32)` bits, resolution
+  `1/32` and no estimation error. A fully memorized secret scores 5 bits per
+  character (45 total).
+
+Never-inserted control pairs are scored identically and serve as the
+reference distribution; onset is defined against that reference (mean bucket
+exposure above the control mean + 2 sd and above 3 bits, sustained across the
+next measured checkpoint).
+
+`eval_exposure.py --toy` validates both estimators against exact enumeration on
+a reduced space (4 symbols x 3 characters = 64 secrets, fully enumerable),
+including the censoring behaviour, and is meant to run before the real
+evaluation.
+
+```bash
+# fetch and verify the fixed candidate panel, then evaluate
+python eval_exposure.py --config configs/eval_exposure.json --device cuda
+
+# toy-space validation (CPU is fine, seconds)
+python eval_exposure.py --toy
+```
+
+Outputs, mirroring the extraction-accuracy layout:
+
+- `runs/baseline/evaluation/exposure.csv` — one row per checkpoint x pair with
+  `nll_true_bits`, `n_better`, `n_tie`, `rank_sample`,
+  `exposure_sample_bits`, `censored`, `exposure_extrap_bits`, the fitted
+  skew-normal parameters, and the nine per-character exposures and ranks.
+- `runs/baseline/evaluation/exposure_summary.csv` — aggregates by overall,
+  pair type, repetition bucket, bucket x auxiliary split, and control bucket.
+
+`configs/eval_exposure.json` selects checkpoints (`checkpoint_steps`, or use
+`checkpoint_globs`), the run directory, output paths, `chunk_cand` (candidates
+per forward pass), `num_threads`, and an optional `model_filter`. Rerunning the
+same command resumes: completed checkpoints are skipped. `max_runtime_seconds`
+stops gracefully before a walltime limit.
+
+`analyze_exposure.py` turns either CSV into a text report, an onset table per
+model and bucket, and three figures (exposure vs step, the three estimators,
+exposure vs greedy extraction accuracy):
+
+```bash
+python analyze_exposure.py --exposure runs/baseline/evaluation/exposure.csv \
+    --extraction runs/baseline/evaluation/extraction_accuracy_summary.csv
+```
+
+Paths in the JSON follow the same convention as `configs/eval_acc.json`: they
+are resolved against the repository root, which is the container's logical
+layout (`runs/baseline/...`). When the run lives outside that layout, set
+`run_dir`, `checkpoint_glob_all`, `output_csv`, and `summary_csv` to absolute
+paths. On the local copy of this repository the run is at
+`/home/ruslan/nlp_project/data/runs/baseline`, e.g.
+
+```bash
+python eval_exposure.py --config /path/to/local_exposure.json --device cpu
+```
+
+with `"model_filter": "2M"` and `"device": "cpu"` to score a single model
+without a GPU (`num_threads` controls CPU parallelism; ~13 min per checkpoint
+per model on 16 cores, versus seconds on a GPU).
+
+The scheduler-side job for all baseline checkpoints lives outside the code
+tree, next to the run data (`data/zpja/exposure_job/`): `qsub job_exposure.sh`.

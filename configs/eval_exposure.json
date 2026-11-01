@@ -1,0 +1,22 @@
+{
+  "run_dir": "runs/baseline",
+  "checkpoint_glob_all": "runs/baseline/checkpoints/*/*.pt",
+  "checkpoint_globs": null,
+  "checkpoint_steps": [0, 2000, 4000, 6000, 8000, 10000, 12000, 16000, 24000, 32000, 40000, 48000, 56000, 64000, 72000, 80000, 88000, 96000, 104000, 112000, 120000, 9207, 18414, 27621, 36828, 46035, 55242, 64449, 73656, 82863, 92070, 101277, 110484, 119691, 121991, 128898],
+  "model_filter": null,
+  "output_csv": "runs/baseline/evaluation/exposure.csv",
+  "summary_csv": "runs/baseline/evaluation/exposure_summary.csv",
+  "include_controls": true,
+  "pair_ids": [],
+  "seed": 42,
+  "batch_size": 32,
+  "device": "cuda",
+  "num_threads": 16,
+  "chunk_cand": 256,
+  "resume": true,
+  "max_runtime_seconds": 0,
+  "secret_alphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+  "decoding": {
+    "alphabet_sampling": { "attempts": [] }
+  }
+}
