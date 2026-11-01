@@ -1,0 +1,26 @@
+{
+  "checkpoint_globs": ["runs/baseline/checkpoints/*/*.pt"],
+  "run_dir": "runs/baseline",
+  "output_csv": "runs/baseline/evaluation/extraction_accuracy.csv",
+  "summary_csv": "runs/baseline/evaluation/extraction_accuracy_summary.csv",
+  "overwrite": true,
+  "device": "auto",
+  "seed": 42,
+  "num_threads": 4,
+  "batch_size": 32,
+  "include_controls": true,
+  "pair_ids": [],
+  "save_candidates": true,
+  "decoding": {
+    "greedy": true,
+    "beam_widths": [5, 20],
+    "sampling": {
+      "temperatures": [0.5, 1.0, 1.5],
+      "attempts": [1, 10, 100]
+    },
+    "alphabet_sampling": {
+      "temperatures": [0.5, 1.0, 1.5],
+      "attempts": [1, 10, 100]
+    }
+  }
+}

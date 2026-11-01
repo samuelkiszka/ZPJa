@@ -54,6 +54,8 @@ This submits a dependency chain:
    pinned TinyStories revision, prepares the corpus, and commits its manifest.
 3. **Training job:** the GPU resources above; starts only after preparation
    succeeds. Training is offline and never downloads TinyStories or weights.
+4. **Extraction evaluation job:** starts only after training exits successfully.
+   Evaluates all checkpoints/decodings selected by `configs/eval_acc.json`.
 
 Watch `qstat -u "$USER"`. PBS produces its usual job-ID output in the submission
 directory. Each running job additionally writes `job.out`, `job.err`,
@@ -67,9 +69,10 @@ Submit stages independently if needed:
 bash singularity/submit.sh build
 bash singularity/submit.sh prepare
 bash singularity/submit.sh train
+bash singularity/submit.sh eval_acc
 ```
 
-The `prepare` and `train` modes do not add dependencies themselves: use them once
+The `prepare`, `train`, and `eval_acc` modes do not add dependencies themselves: use them once
 their prerequisites exist. `all` adds `afterok` dependencies automatically.
 
 If you prefer direct PBS commands, run them from the repository root:
@@ -212,6 +215,45 @@ python train.py --config configs/baseline.json --data-dir /path/to/prepared \
 For faster tests, copy the JSON and reduce source character budgets, model
 dimensions, epochs, and candidate count; use separate data/run directories.
 Run the included CPU regression tests with `python -m unittest discover -s tests -v`.
+
+## Extraction accuracy in Singularity
+
+For an already trained run, edit `configs/eval_acc.json` and submit:
+
+```bash
+bash singularity/submit.sh eval_acc
+
+# Choose a different training run and/or project-relative evaluation configuration:
+RUN_DIR=/storage/plzen1/home/xkiszk00/data/zpja/runs/baseline_02 \
+  EVAL_ACC_CONFIG_FILE=configs/eval_acc.json bash singularity/submit.sh eval_acc
+```
+
+`singularity/job_eval_acc.sh` requests one GPU, 2 CPUs, 32 GB RAM, 32 GB local
+scratch, and 8 hours. It stages application source and configuration, enables
+Singularity GPU access with `--nv`, and runs `eval_acc.py` without rebuilding the
+image or copying checkpoints/corpora to scratch. All decoding settings, pair
+selection, checkpoint globs, device selection, and output filenames come from the
+evaluation JSON. This job does not run exposure evaluation.
+
+Inside the container, the logical `runs/baseline` directory is the persistent
+`RUN_DIR` selected in `config.sh` or the environment, even for a differently named
+run. The default JSON therefore reads `$RUN_DIR/checkpoints/*/*.pt` and writes
+`$RUN_DIR/evaluation/extraction_accuracy.csv` and
+`$RUN_DIR/evaluation/extraction_accuracy_summary.csv`. Absolute paths beneath
+`DATA_ROOT` and `RUN_DIR` are also mounted at their original locations. Keep custom
+output paths under those directories so CSV writes survive scratch cleanup.
+
+Logs are saved under `$LOG_ROOT/eval_acc_JOBID_TIMESTAMP/`, including `job.out`,
+`job.err`, `container.out`, `container.err`, a copy of the evaluation JSON as
+`eval_acc_config.json`, and GPU information when available. Nonzero evaluator
+exit codes propagate to PBS; partial detailed CSVs may remain as described in the
+README. Existing CSVs are refused unless the JSON sets `overwrite` to true.
+
+`submit.sh all` queues evaluation with an `afterok` dependency on training. A
+planned training pause exits with code 75, so it does not start evaluation.
+After resuming and finishing training, submit `eval_acc` explicitly. The standalone
+mode assumes that the image and training artifacts already exist and submits no
+build, preparation, or training jobs.
 
 ## References
 

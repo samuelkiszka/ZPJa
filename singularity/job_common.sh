@@ -30,9 +30,12 @@ export SINGULARITY_LOCALCACHEDIR="$SCRATCHDIR/cache"
 export OMP_NUM_THREADS="$THREADS" MKL_NUM_THREADS="$THREADS"
 
 # Stage only source/configuration, never .git, downloaded data, or checkpoint trees.
-for item in src third_party configs singularity prepare_data.py train.py requirements.txt; do
+for item in src third_party configs prepare_data.py train.py eval.py eval_acc.py requirements.txt; do
     cp -R -- "$PROJECT_DIR/$item" "$SCRATCHDIR/workspace/"
 done
+mkdir -p "$SCRATCHDIR/workspace/singularity"
+cp -- "$PROJECT_DIR"/singularity/*.sh "$PROJECT_DIR"/singularity/*.def \
+    "$SCRATCHDIR/workspace/singularity/"
 if [[ "$CONFIG_FILE" = /* || "$CONFIG_FILE" = *..* || ! -f "$PROJECT_DIR/$CONFIG_FILE" ]]; then
     echo 'CONFIG_FILE must be an existing project-relative configuration path without ..' >&2
     exit 1
