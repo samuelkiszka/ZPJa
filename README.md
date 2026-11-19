@@ -164,6 +164,33 @@ can leave partial detailed results and a summary through the last complete check
 rerun to new output paths or explicitly enable overwrite. Only load checkpoints from
 your own training runs, as with `eval.py`.
 
+### Analyze extraction results
+
+With Matplotlib installed, run this from the project directory:
+
+```bash
+python analyze_accuracy.py
+```
+
+The script reads `extraction_accuracy_summary.csv` and looks for `exposure.csv`
+and the per-pair `extraction_accuracy.csv` beside it. It writes a Markdown report,
+figures, and CSV tables to `runs/baseline/evaluation/accuracy_figures/` without
+loading any checkpoints. The cross-model comparison uses the latest measured
+step shared by all models and shows every evaluated decoding setting by
+repetition. The training plots include pooled curves for all settings and
+per-model plots by repetition. The latter use each sampler's temperature
+closest to 1 and its largest measured budget at that temperature.
+
+The report contains exact recovery counts, pooled control results, and
+matched exposure and extraction by repetition. The decoder onset CSV gives
+the first checkpoint with an exact success for every measured decoder and
+repetition bucket. The onset plots show first observed recovery and the
+control-referenced exposure onset.
+
+Use `--summary`, `--exposure`, `--pairs`, and `--out-dir` to select other
+paths. Use `--skip-pair-analysis` to skip the detailed CSV scan for
+decoder recovery among elevated-exposure secrets that greedy missed.
+
 ## Exposure across checkpoints
 
 Implements the exposure metric of Carlini et al., *The Secret Sharer*
