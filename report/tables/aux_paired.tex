@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+$\lambda$ & pairs & base & aux & base$\to$fail & fail$\to$aux & $p$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{objective pairs (5 per bucket)}} \\
+0.1 & 45 & 0.422 & 0.889 & 0 & 21 & 9.5e-07 \\
+\midrule
+\multicolumn{7}{l}{\textbf{unaffected pairs}} \\
+0.1 & 45 & 0.422 & 0.467 & 0 & 2 & 0.5 \\
+\multicolumn{7}{l}{\textbf{objective pairs (5 per bucket)}} \\
+0.5 & 45 & 0.422 & 0.867 & 0 & 20 & 1.9e-06 \\
+\midrule
+\multicolumn{7}{l}{\textbf{unaffected pairs}} \\
+0.5 & 45 & 0.422 & 0.489 & 0 & 3 & 0.25 \\
+\multicolumn{7}{l}{\textbf{objective pairs (5 per bucket)}} \\
+1 & 45 & 0.422 & 0.889 & 0 & 21 & 9.5e-07 \\
+\midrule
+\multicolumn{7}{l}{\textbf{unaffected pairs}} \\
+1 & 45 & 0.422 & 0.511 & 0 & 4 & 0.12 \\
+\bottomrule
+\end{tabular}
+\caption{Per-pair comparison at step \num{120000}: the same pairs are
+evaluated in the baseline and in each auxiliary run. The two middle
+columns count pairs that the baseline got right and the auxiliary run
+got wrong (and vice versa); $p$ is the exact McNemar test on those
+discordant pairs.}
+\label{tab:aux-paired}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{2M} & \multicolumn{2}{c}{10M} & \multicolumn{2}{c}{40M} \\
+Repetitions & exp & extr & exp & extr & exp & extr \\
+\midrule
+1 & -- & -- & 30\,000 & -- & 14\,000 & -- \\
+2 & 18\,000 & -- & 8\,000 & -- & 6\,000 & 54\,000 \\
+4 & 20\,000 & -- & 9\,207 & 70\,000 & 4\,000 & 28\,000 \\
+8 & 8\,000 & -- & 6\,000 & 26\,000 & 4\,000 & 18\,000 \\
+16 & 9\,207 & 72\,000 & 4\,000 & 18\,414 & 4\,000 & 14\,000 \\
+32 & 2\,000 & 36\,828 & 2\,000 & 12\,000 & 4\,000 & 12\,000 \\
+64 & 2\,000 & 22\,000 & 2\,000 & 10\,000 & 2\,000 & 8\,000 \\
+128 & 2\,000 & 12\,000 & 2\,000 & 8\,000 & 2\,000 & 8\,000 \\
+256 & 2\,000 & 6\,000 & 2\,000 & 4\,000 & 2\,000 & 4\,000 \\
+\bottomrule
+\end{tabular}
+\caption{Memorization onset in optimisation steps: first checkpoint
+at which the bucket mean exposure clears the control reference
+($+2\sigma$, $>3$ bits, sustained) and first checkpoint with a
+successful greedy extraction.}
+\label{tab:onset}
+\end{table*}

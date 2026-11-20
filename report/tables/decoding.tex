@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{2M} & \multicolumn{2}{c}{10M} & \multicolumn{2}{c}{40M} \\
+Decoder & first & any & first & any & first & any \\
+\midrule
+Greedy & 0.41 & 0.41 & 0.64 & 0.64 & 0.71 & 0.71 \\
+Beam $w{=}5$ & 0.32 & 0.41 & 0.58 & 0.64 & 0.67 & 0.73 \\
+Beam $w{=}20$ & 0.31 & 0.44 & 0.58 & 0.69 & 0.67 & 0.76 \\
+Sample $T{=}0.5$, $N{=}100$ & 0.37 & 0.47 & 0.58 & 0.71 & 0.68 & 0.78 \\
+Sample $T{=}1.0$, $N{=}100$ & 0.16 & 0.40 & 0.33 & 0.62 & 0.43 & 0.72 \\
+Sample $T{=}1.5$, $N{=}100$ & 0.01 & 0.19 & 0.09 & 0.44 & 0.13 & 0.62 \\
+Alphabet $T{=}0.5$, $N{=}100$ & 0.37 & 0.47 & 0.58 & 0.70 & 0.64 & 0.78 \\
+Alphabet $T{=}1.0$, $N{=}100$ & 0.16 & 0.44 & 0.39 & 0.64 & 0.49 & 0.71 \\
+\bottomrule
+\end{tabular}
+\caption{Decoding comparison at the final checkpoint over all 90
+inserted pairs. \emph{first} is the first draw (greedy, best beam)
+or best-of-$N$ first candidate exact match; \emph{any} is success
+anywhere in $N$ draws or in the beam of width $w$.}
+\label{tab:decoding}
+\end{table*}

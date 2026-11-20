@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & L & H & $d_{\mathrm{m}}$ & Params & Steps & Ckpts \\
+\midrule
+2M & 4 & 3 & 192 & 1\,841\,088 & 128\,898 & 79 \\
+10M & 6 & 6 & 384 & 10\,761\,600 & 128\,898 & 79 \\
+40M & 8 & 10 & 640 & 39\,565\,440 & 121\,991 & 75 \\
+\bottomrule
+\end{tabular}
+\caption{Trainable parameters (verified from the saved checkpoints) and
+the number of optimisation steps each model reached. All three models
+share the corpus, tokenizer, batch order and schedule; the 40M model
+stopped earlier because its training was paused mid-epoch.}
+\label{tab:models}
+\end{table}

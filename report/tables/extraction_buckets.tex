@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Repetitions & 2M & 10M & 40M & Controls \\
+\midrule
+1 & 0.00 & 0.00 & 0.00 & \\
+2 & 0.00 & 0.00 & 0.10 & \\
+4 & 0.00 & 0.00 & 0.30 & \\
+8 & 0.00 & 0.80 & 1.00 & \\
+16 & 0.10 & 1.00 & 1.00 & \\
+32 & 0.60 & 1.00 & 1.00 & \\
+64 & 1.00 & 1.00 & 1.00 & \\
+128 & 1.00 & 1.00 & 1.00 & \\
+256 & 1.00 & 1.00 & 1.00 & \\
+\midrule
+Overall & 0.411 & 0.644 & 0.711 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Greedy exact-match extraction accuracy at the final
+checkpoint of each model, per repetition bucket (10 pairs each).
+Controls are never-inserted pairs scored identically.}
+\label{tab:extraction-buckets}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+Evaluated (model, checkpoint, bucket) cells & 2\,097 \\
+Cells with exposure $>3$ bits and zero extraction & 725 \\
+Cells with exposure $\geq 13$ bits and zero extraction & 281 \\
+Pearson correlation, exposure vs.\ extraction & 0.57 \\
+Spearman correlation, exposure vs.\ extraction & 0.73 \\
+Lowest exposure with a successful extraction & 13.77 bits \\
+Highest exposure without any extraction & 14.00 bits \\
+Lowest per-character exposure with extraction & 35.8 of 45 \\
+Highest per-character exposure without extraction & 42.7 of 45 \\
+\bottomrule
+\end{tabular}
+\caption{Agreement between the two metrics over all evaluated cells. The
+sampling estimate is censored at 14.00 bits, so the last two rows mark the
+resolution limit of the estimate rather than two separate regimes.}
+\label{tab:gap}
+\end{table}

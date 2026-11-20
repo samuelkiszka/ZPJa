@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Run & \multicolumn{2}{c}{Exposure (bits)} & \multicolumn{2}{c}{Extraction} \\
+ & objective & other & objective & other & \\
+\midrule
+2M baseline & 10.46 & 11.33 & 0.42 & 0.42 & \\
+aux CE, $\lambda{=}0.1$ & 14.00 & 11.98 & 0.89 & 0.47 & \\
+aux CE, $\lambda{=}0.5$ & 13.55 & 11.18 & 0.87 & 0.49 & \\
+aux CE, $\lambda{=}1$ & 13.84 & 11.53 & 0.89 & 0.51 & \\
+\bottomrule
+\end{tabular}
+\caption{Exposure and greedy extraction at the shared step
+120\,000 for the pairs that carry the auxiliary
+objective (45 pairs, 5 per bucket) and the unaffected inserted pairs.
+The baseline row shows the same two subsets without any auxiliary
+objective.}
+\label{tab:aux-final}
+\end{table}
