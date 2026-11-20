@@ -5,8 +5,9 @@ secrets become extractable from small character-level language models.
 
 The baseline training phase is implemented for MetaCentrum. It reproduces the
 Colab corpus generation and training procedure using nanoGPT's unmodified model
-implementation. Extraction accuracy is evaluated by `eval_acc.py`; exposure
-scoring and the auxiliary-loss training experiment remain separate later phases.
+implementation. Extraction accuracy is evaluated by `eval_acc.py` and exposure by `eval_exposure.py`.
+The [2M auxiliary-loss run](singularity/singularity_guide.md#train-the-2m-model-with-auxiliary-loss)
+uses the same trainer and prepared corpus.
 
 See [the MetaCentrum guide](singularity/singularity_guide.md) for container building,
 job submission, resumption, paths, and saved artifacts.
@@ -282,3 +283,22 @@ per model on 16 cores, versus seconds on a GPU).
 
 The scheduler-side job for all baseline checkpoints lives outside the code
 tree, next to the run data (`data/zpja/exposure_job/`): `qsub job_exposure.sh`.
+
+## Compare auxiliary runs with baseline 2M
+
+From the repository root, run the local analysis after both evaluation summaries
+are present for the baseline and auxiliary runs:
+
+```bash
+python analyze_auxiliary.py
+```
+
+The script plots the selected and unselected halves by repetition bucket,
+the change from the same half of baseline 2M, and the change over training.
+Figures go to `runs/auxiliary_figures/`. The default uses greedy extraction,
+sampled exposure, and the latest checkpoint shared by all runs and both metrics.
+Sampled exposure reaches its ceiling when no panel candidate scores as well
+as the true secret.
+Use `--run` to limit the comparison to named runs, `--step` to choose a matched
+checkpoint, `--decoder` to change the decoding method, or `--exposure` to
+choose another exposure estimator.

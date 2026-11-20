@@ -13,12 +13,17 @@ source "$PROJECT_DIR/singularity/job_common.sh"
     echo 'Prepared corpus is missing. Run the preparation job first.' >&2; exit 1;
 }
 mkdir -p "$RUN_DIR" "$SCRATCHDIR/workspace/data" "$SCRATCHDIR/workspace/tmp"
-cp -a -- "$PREPARED_DIR/." "$SCRATCHDIR/workspace/data/"
+# Stage the visible corpus files without preserving storage-side permissions or ACLs.
+cp -R -- "$PREPARED_DIR/"* "$SCRATCHDIR/workspace/data/"
 export SINGULARITYENV_TMPDIR=/workspace/tmp
 export SINGULARITYENV_HF_HUB_OFFLINE=1 SINGULARITYENV_HF_DATASETS_OFFLINE=1
 if command -v nvidia-smi >/dev/null; then nvidia-smi > "$LOG_DIR/nvidia-smi.txt"; fi
+training_args=()
+if [[ -n "${AUXILIARY_LOSS_TYPE:-}" || -n "${AUXILIARY_LOSS_WEIGHT:-}" ]]; then
+    training_args=(--auxiliary-loss "${AUXILIARY_LOSS_TYPE:?Set auxiliary loss type}" "${AUXILIARY_LOSS_WEIGHT:?Set auxiliary loss weight}")
+fi
 # /results is persistent: every successful checkpoint commit survives scratch cleanup.
 run_container --nv --bind "$SCRATCHDIR/workspace:/workspace" \
     --bind "$RUN_DIR:/results" --pwd /workspace "$CONTAINER_IMAGE" \
-    bash /workspace/singularity/singularity_script.sh train \
+    bash /workspace/singularity/singularity_script.sh train "${training_args[@]}" \
     >> "$LOG_DIR/container.out" 2>> "$LOG_DIR/container.err"

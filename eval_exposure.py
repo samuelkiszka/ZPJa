@@ -527,6 +527,8 @@ def evaluate(cfg, log):
             if writer is None:
                 writer = csv.DictWriter(f_out, fieldnames=DETAIL_FIELDS)
             for j, p in enumerate(pairs):
+                if (str(ck), p["pair_id"]) in done:
+                    continue
                 l_true = float(nll_true[j])
                 b = int((pool_np[j] < l_true - TIE_TOL).sum())
                 t = int(((pool_np[j] >= l_true - TIE_TOL)

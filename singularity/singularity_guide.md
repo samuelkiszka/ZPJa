@@ -88,6 +88,49 @@ qsub singularity/job.sh
 Direct `qsub` requires `-v` for any overrides that are not in `config.sh`;
 `submit.sh` passes the configured paths and runtime settings automatically.
 
+### Train the 2M model with auxiliary loss
+
+Once the container image and prepared corpus are available, select a weight
+from [the auxiliary config](../configs/auxiliary_2m.json):
+
+```bash
+bash singularity/submit.sh auxiliary cross_entropy 0.1
+bash singularity/submit.sh auxiliary cross_entropy 0.5
+bash singularity/submit.sh auxiliary cross_entropy 1.0
+```
+
+Each submission uses its own persistent run directory, for example
+`$DATA_ROOT/runs/auxiliary_2m_cross_entropy_0.1`. Resubmit the same command
+to continue a paused run. The job checkpoints at step 120,000 and finishes.
+The cosine decay ends at step 73,656, matching the saved baseline schedule.
+
+The loss is the standard language-model loss plus the selected weight times
+mean cross-entropy over the marked secret characters in that minibatch. Batches
+with zero selected characters use only the language-model loss. The minibatch
+log records both loss terms and the selected target count.
+
+### Evaluate all auxiliary runs
+
+From the uploaded project root on MetaCentrum, submit one GPU job per auxiliary
+run containing checkpoints:
+
+```bash
+bash singularity/submit.sh eval_auxiliary
+```
+
+Each job evaluates every available checkpoint with the existing extraction
+decoders and exposure candidate panel, including the never-inserted controls.
+It saves per-pair and summary CSVs for both metrics under the corresponding
+run's evaluation directory. The job uses the existing training image and
+installs SciPy into scratch if the image lacks it.
+
+Resubmit the same command to continue exposure after a runtime pause. A job
+with completed extraction reuses those CSVs. To submit only one run:
+
+```bash
+bash singularity/submit.sh eval_auxiliary auxiliary_2m_cross_entropy_0.1
+```
+
 ### Building locally instead
 
 From the repository root on a Linux machine with Singularity and sudo:

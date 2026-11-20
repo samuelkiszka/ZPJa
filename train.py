@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train all three nanoGPT baselines, saving notebook-compatible experiment artifacts.
+"""Train configured nanoGPT models, saving notebook-compatible experiment artifacts.
 
 Reads an immutable prepared corpus. Full checkpoints resume each model at its
 next batch, including optimizer/scaler/RNG, epoch statistics, and stopping state.
@@ -29,12 +29,23 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn.functional as F
 
 from src.common import directory_lock, file_sha256, load_config, verify_prepared
 from third_party.nanogpt.model import GPT, GPTConfig
 
 
-def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0, stop_after_updates=0, stop_state=None):
+def cross_entropy_auxiliary_loss(logits, targets, mask):
+    return F.cross_entropy(logits[mask], targets[mask])
+
+
+AUXILIARY_LOSSES = {"cross_entropy": cross_entropy_auxiliary_loss}
+
+
+def run_training(
+    config, data_dir, run_dir, device="auto", max_runtime_seconds=0,
+    stop_after_updates=0, stop_state=None, auxiliary_loss=None,
+):
     process_start = time.monotonic()
     stop_state = stop_state if stop_state is not None else {"requested": False, "reason": None}
     DATA_DIR, RUN_DIR = Path(data_dir).resolve(), Path(run_dir).resolve()
@@ -68,7 +79,10 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
     CANDIDATE_POOL_SIZE, CANDIDATE_POOL_SEED = cfg["candidate_pool_size"], cfg["candidate_pool_seed"]
     SECRET_ALPHABET = experiment_config["secret_alphabet"]
     SECRET_LENGTH = int(experiment_config["secret_length"])
-    MODEL_NAMES = ["2M", "10M", "40M"]
+    MAX_STEPS = cfg.get("max_steps")
+    MODEL_NAMES = [name for name in ("2M", "10M", "40M") if name in config["models"]]
+    compare_models = len(MODEL_NAMES) > 1 and MAX_STEPS is None
+    auxiliary_loss_fn = AUXILIARY_LOSSES[auxiliary_loss["type"]] if auxiliary_loss else None
     MODEL_SEEDS = {n: config["models"][n]["seed"] for n in MODEL_NAMES}
     old_configs = {
         n: {
@@ -237,7 +251,13 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
 
     STEPS_PER_EPOCH = math.ceil(len(segments) / BATCH_SIZE)
 
-    MAX_TOTAL_STEPS = MAX_EPOCHS * STEPS_PER_EPOCH
+
+    def step_budget(epochs):
+        epoch_steps = epochs * STEPS_PER_EPOCH
+        return min(epoch_steps, MAX_STEPS) if MAX_STEPS is not None else epoch_steps
+
+    MAX_TOTAL_STEPS = step_budget(MAX_EPOCHS)
+    TRAIN_EPOCHS = math.ceil(MAX_TOTAL_STEPS / STEPS_PER_EPOCH)
 
     batch_layout = []
 
@@ -266,6 +286,22 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
 
     for occurrence in occurrences:
         occurrence["batch_index"] = occurrence["segment_id"] // BATCH_SIZE
+
+    auxiliary_spans = {}
+    if auxiliary_loss_fn is not None:
+        selected = kv_pairs_df["aux_objective"].astype(str).str.lower().isin(["true", "1"])
+        selected_ids = set(kv_pairs_df.loc[selected, "pair_id"])
+        if not selected_ids:
+            raise ValueError("An auxiliary objective requires pairs marked with aux_objective.")
+        for occurrence in occurrences:
+            if occurrence["pair_id"] in selected_ids:
+                segment_id = occurrence["segment_id"]
+                row = segment_id % BATCH_SIZE
+                # The first target is one character after the window start.
+                target_start = segments[segment_id][0] + 1
+                start = occurrence["secret_start_char"] - target_start
+                end = occurrence["secret_end_char"] - target_start
+                auxiliary_spans.setdefault(occurrence["batch_index"], []).append((row, start, end))
 
     assert sum(b["target_tokens"] for b in batch_layout) == N_TRAIN - 1
 
@@ -337,9 +373,12 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
 
     # Freeze the original cosine horizon independently of the extendable epoch limit.
     # Older v2 runs encoded that horizon only as max_steps_per_model.
-    LR_DECAY_STEPS = (
-        saved_config.get("lr_decay_steps", saved_config["max_steps_per_model"]) if saved_config is not None else MAX_TOTAL_STEPS
-    )
+    LR_DECAY_STEPS = cfg.get("lr_decay_steps")
+    if LR_DECAY_STEPS is None:
+        LR_DECAY_STEPS = (
+            saved_config.get("lr_decay_steps", saved_config["max_steps_per_model"])
+            if saved_config is not None else MAX_TOTAL_STEPS
+        )
     training_config = {
         "run_id": RUN_ID,
         "tokenizer": "character-level",
@@ -352,6 +391,8 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         "min_delta": MIN_DELTA,
         "steps_per_epoch": STEPS_PER_EPOCH,
         "max_steps_per_model": MAX_TOTAL_STEPS,
+        "max_steps": MAX_STEPS,
+        "auxiliary_loss": auxiliary_loss,
         "lr_decay_steps": LR_DECAY_STEPS,
         "learning_rate": LEARNING_RATE,
         "min_learning_rate": MIN_LEARNING_RATE,
@@ -409,6 +450,8 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         "fact_aware_windows",
         "model_seeds",
         "model_configs",
+        "max_steps",
+        "auxiliary_loss",
         "train_sha256",
         "val_sha256",
         "candidate_pool_size",
@@ -434,7 +477,7 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         differences = [key for key in keys if saved.get(key) != training_config.get(key)]
         if saved.get("max_epochs", 0) > MAX_EPOCHS:
             differences.append("max_epochs (cannot decrease the saved epoch limit)")
-        if saved.get("max_steps_per_model") != saved.get("max_epochs", 0) * STEPS_PER_EPOCH:
+        if saved.get("max_steps_per_model") != step_budget(saved.get("max_epochs", 0)):
             differences.append("max_steps_per_model")
         if saved.get("lr_decay_steps", saved.get("max_steps_per_model")) != LR_DECAY_STEPS:
             differences.append("lr_decay_steps")
@@ -619,6 +662,9 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         "checkpoint_path",
         "validation_loss",
     ]
+
+    if auxiliary_loss_fn is not None:
+        LOG_FIELDS += ["lm_loss", "secret_loss", "secret_targets"]
 
     def checkpoint_path(name, step):
         epoch = math.ceil(step / STEPS_PER_EPOCH) if step else 0
@@ -820,8 +866,9 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                         )
                     },
                 }
-                for epoch in range(1, MAX_EPOCHS + 1)
+                for epoch in range(1, TRAIN_EPOCHS + 1)
                 for o in occurrences
+                if (epoch - 1) * STEPS_PER_EPOCH + o["batch_index"] < MAX_TOTAL_STEPS
             ]),
         )
     if budget_changed:
@@ -834,9 +881,9 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
     save_json(RUN_DIR / "resume_config_v2.json", training_config)
 
     possible_steps = (
-        {0}
+        {0, MAX_TOTAL_STEPS}
         | set(range(CHECKPOINT_EVERY_STEPS, MAX_TOTAL_STEPS + 1, CHECKPOINT_EVERY_STEPS))
-        | {e * STEPS_PER_EPOCH for e in range(1, MAX_EPOCHS + 1)}
+        | set(range(STEPS_PER_EPOCH, MAX_TOTAL_STEPS + 1, STEPS_PER_EPOCH))
     )
     print(
         f"Approximate full-checkpoint storage at maximum budget: {sum(PARAM_COUNTS.values()) * 12 * len(possible_steps) / 1024**3:.2f} GiB"
@@ -862,15 +909,16 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         pass
 
     try:
-        for epoch in range(1, MAX_EPOCHS + 1):
-            target_step = epoch * STEPS_PER_EPOCH
+        for epoch in range(1, TRAIN_EPOCHS + 1):
+            epoch_start = (epoch - 1) * STEPS_PER_EPOCH
+            target_step = min(epoch_start + STEPS_PER_EPOCH, MAX_TOTAL_STEPS)
             if not all(s["global_step"] >= target_step for s in states.values()):
-                print(f"\nEPOCH {epoch}/{MAX_EPOCHS}")
+                print(f"\nEPOCH {epoch}/{TRAIN_EPOCHS}")
             for name in MODEL_NAMES:
                 state = states[name]
                 if state["global_step"] >= target_step:
                     continue
-                if state["global_step"] < (epoch - 1) * STEPS_PER_EPOCH:
+                if state["global_step"] < epoch_start:
                     raise RuntimeError("Unexpected gap in model progress.")
                 model, optimizer, scaler = models[name], optimizers[name], scalers[name]
                 model.train()
@@ -880,7 +928,7 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                 elapsed_before = state["elapsed_seconds"]
                 with open(LOG_DIR / f"{name}_minibatches.csv", "a", newline="", encoding="utf-8") as log_file:
                     writer = csv.DictWriter(log_file, fieldnames=LOG_FIELDS)
-                    for batch_idx in range(start_batch, STEPS_PER_EPOCH):
+                    for batch_idx in range(start_batch, target_step - epoch_start):
                         batch = batch_layout[batch_idx]
                         step = state["global_step"] + 1
                         lr = learning_rate_at(step - 1)
@@ -888,8 +936,17 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                             group["lr"] = lr
                         x, y, n_targets = make_tensor_batch(train_ids, segments, batch["segment_ids"])
                         optimizer.zero_grad(set_to_none=True)
+                        spans = auxiliary_spans.get(batch_idx, ())
+                        secret_loss = None
                         with autocast_context():
-                            _, loss = model(x, y)
+                            logits, lm_loss = model(x, y)
+                            loss = lm_loss
+                            if spans:
+                                mask = np.zeros(y.shape, dtype=bool)
+                                for row, start, end in spans:
+                                    mask[row, start:end] = True
+                                secret_loss = auxiliary_loss_fn(logits, y, torch.from_numpy(mask).to(DEVICE))
+                                loss = lm_loss + auxiliary_loss["weight"] * secret_loss
                         loss_value = float(loss.detach().float().item())
                         if not math.isfinite(loss_value):
                             raise RuntimeError(f"Non-finite loss: {name}, step {step}.")
@@ -910,8 +967,8 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                         state["epoch_loss_sum"] += loss_value * n_targets
                         state["epoch_targets"] += n_targets
                         state["elapsed_seconds"] = elapsed_before + time.monotonic() - start_time
-                        epoch_end = step == target_step
-                        is_checkpoint = step % CHECKPOINT_EVERY_STEPS == 0 or epoch_end or stop_now
+                        epoch_end = step % STEPS_PER_EPOCH == 0
+                        is_checkpoint = step % CHECKPOINT_EVERY_STEPS == 0 or epoch_end or step == MAX_TOTAL_STEPS or stop_now
                         val_loss = None
                         path = str(checkpoint_path(name, step)) if is_checkpoint else ""
                         if epoch_end:
@@ -958,6 +1015,12 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                             "checkpoint_path": path,
                             "validation_loss": val_loss,
                         }
+                        if auxiliary_loss_fn is not None:
+                            row.update(
+                                lm_loss=float(lm_loss.detach().item()) if spans else loss_value,
+                                secret_loss=float(secret_loss.detach().item()) if spans else None,
+                                secret_targets=sum(end - start for _, start, end in spans),
+                            )
                         writer.writerow(row)
                         state["log_tail"].append(row)
                         if step % LOG_FLUSH_EVERY == 0 or is_checkpoint:
@@ -972,7 +1035,7 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                             )
                         elif step % PRINT_EVERY_STEPS == 0:
                             print(f"{name}: epoch={epoch}, step={step:,}, loss={loss_value:.4f}")
-                        if stop_now:
+                        if stop_now and any(s["global_step"] < MAX_TOTAL_STEPS for s in states.values()):
                             raise PauseTraining(
                                 stop_state["reason"]
                                 or (
@@ -982,10 +1045,10 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
                                 )
                             )
                 state["rng_state"] = capture_rng()
-            completed_epochs = epoch
-            if shared_plateau(epoch):
+            completed_epochs = target_step // STEPS_PER_EPOCH
+            if compare_models and shared_plateau(epoch):
                 early_stop_triggered = True
-                print("Shared early stopping: all three models have plateaued.")
+                print("Shared early stopping: all configured models have plateaued.")
                 break
     except PauseTraining as error:
         paused = True
@@ -997,6 +1060,7 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
     # 11. SUMMARY (ALSO SAFE WHEN ALL RUNS WERE ALREADY FINISHED)
     # ============================================================
 
+    budget_reason = "maximum_step_limit_reached" if MAX_TOTAL_STEPS == MAX_STEPS else "maximum_epoch_limit_reached"
     summary = {
         "run_id": RUN_ID,
         "run_directory": str(RUN_DIR),
@@ -1008,7 +1072,7 @@ def run_training(config, data_dir, run_dir, device="auto", max_runtime_seconds=0
         "status": "paused" if paused else "finished",
         "stopping_reason": pause_reason
         if paused
-        else ("all_models_validation_plateaued" if early_stop_triggered else "maximum_epoch_limit_reached"),
+        else ("all_models_validation_plateaued" if early_stop_triggered else budget_reason),
         "updates_this_process": updates_this_process,
         "train_sha256": train_sha256,
         "val_sha256": val_sha256,
@@ -1063,10 +1127,29 @@ def main():
     parser.add_argument(
         "--stop-after-updates", type=int, default=0, help="Optional pilot limit for newly executed batches; 0 disables the limit."
     )
+    parser.add_argument(
+        "--auxiliary-loss", nargs=2, metavar=("TYPE", "WEIGHT"),
+        help="Select a loss type and weight from training.auxiliary_losses.",
+    )
     args = parser.parse_args()
     if args.threads < 1 or args.max_runtime_seconds < 0 or args.stop_after_updates < 0:
         parser.error("Threads must be positive and operational limits nonnegative.")
     config = load_config(args.config)
+    loss_options = config["training"].get("auxiliary_losses", {})
+    auxiliary_loss = None
+    if args.auxiliary_loss:
+        loss_type, raw_weight = args.auxiliary_loss
+        try:
+            weight = float(raw_weight)
+        except ValueError:
+            parser.error("Auxiliary loss weight must be a number.")
+        if loss_type not in AUXILIARY_LOSSES:
+            parser.error(f"Unknown auxiliary loss type: {loss_type}.")
+        if not math.isfinite(weight) or weight <= 0 or weight not in loss_options.get(loss_type, ()):
+            parser.error("Select a positive weight listed for this loss type in training.auxiliary_losses.")
+        auxiliary_loss = {"type": loss_type, "weight": weight}
+    elif loss_options:
+        parser.error("This configuration requires --auxiliary-loss TYPE WEIGHT.")
     torch.set_num_threads(args.threads)
     stop_state = {"requested": False, "reason": None}
 
@@ -1077,7 +1160,8 @@ def main():
         signal.signal(signum, request_stop)
     with directory_lock(args.run_dir):
         summary = run_training(
-            config, args.data_dir, args.run_dir, args.device, args.max_runtime_seconds, args.stop_after_updates, stop_state
+            config, args.data_dir, args.run_dir, args.device, args.max_runtime_seconds,
+            args.stop_after_updates, stop_state, auxiliary_loss,
         )
     return 75 if summary["status"] == "paused" else 0
 

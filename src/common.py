@@ -23,8 +23,11 @@ def load_config(path):
                 "log_flush_every", "print_every_steps", "candidate_pool_size"]:
         if train[key] <= 0:
             raise ValueError(f"{key} must be positive.")
-    if set(config["models"]) != {"2M", "10M", "40M"}:
-        raise ValueError("Specify exactly the 2M, 10M, and 40M models.")
+    if not config["models"] or set(config["models"]) - {"2M", "10M", "40M"}:
+        raise ValueError("Specify at least one of the 2M, 10M, and 40M models.")
+    for key in ("max_steps", "lr_decay_steps"):
+        if key in train and (type(train[key]) is not int or train[key] <= 0):
+            raise ValueError(f"{key} must be a positive integer.")
     if train["precision"] not in ["float16", "bfloat16", "float32"]:
         raise ValueError("Unknown precision.")
     return config
