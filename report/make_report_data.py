@@ -120,6 +120,20 @@ def acc_row(rows, model, step, *, scope="overall", pair_type="inserted",
     return None
 
 
+def control_acc_row(rows, model, step):
+    """Greedy extraction row of the never-inserted control pairs.
+
+    The extraction table stores them with scope="overall" and
+    pair_type="control" (the exposure table uses scope="pair_type" instead),
+    so both spellings have to be tried -- looking only at the exposure one is
+    what silently dropped the control curve from figure 1.
+    """
+    r = acc_row(rows, model, step, scope="pair_type", pair_type="control")
+    if r is None:
+        r = acc_row(rows, model, step, scope="overall", pair_type="control")
+    return r
+
+
 def exp_rows(rows, model, step, *, scope="repetition", pair_type="inserted",
              repetitions=None, aux=None, reference_bucket=None):
     out = []
@@ -249,6 +263,127 @@ def fmt_step(v):
 
 
 # --------------------------------------------------------------------------
+# figure 1: stored in one place so that make data and rebuild_fig1.py cannot
+# drift apart
+# --------------------------------------------------------------------------
+CACHE_GREEDY = HERE / "cache" / "greedy_baseline.csv"
+
+
+def greedy_cache_series(model):
+    """(steps, inserted accuracy, control accuracy) per checkpoint, from the
+    per-pair greedy cache.  Returns None when the cache is absent."""
+    if not CACHE_GREEDY.is_file():
+        return None
+    agg = defaultdict(lambda: [0, 0, 0, 0])  # ins_n, ins_ok, ctl_n, ctl_ok
+    with CACHE_GREEDY.open(newline="") as f:
+        for r in csv.DictReader(f):
+            if r["model"] != model:
+                continue
+            a = agg[int(r["global_step"])]
+            ok = int(r["exact_match"])
+            if r["pair_type"] == "inserted":
+                a[0] += 1
+                a[1] += ok
+            else:
+                a[2] += 1
+                a[3] += ok
+    if not agg:
+        return None
+    steps = sorted(agg)
+    ins = [agg[s][1] / agg[s][0] for s in steps]
+    ctl = [agg[s][3] / agg[s][2] if agg[s][2] else np.nan for s in steps]
+    return steps, ins, ctl
+
+
+def overview_series(base):
+    """Everything figure 1 needs.
+
+    {panel: {...}} with panel "a": {"steps": {model: [...]},
+    "inserted": {model: [...]}, "controls": {model: (steps, values)}} and
+    panel "b": {"inserted": {(model, step): bits}, "controls": {...}}.
+    """
+    series = {"a": {"steps": {}, "inserted": {}, "controls": {}},
+              "b": {"inserted": {}, "controls": {}}}
+    for m in MODELS:
+        steps = steps_of(base["acc"], m)
+        series["a"]["steps"][m] = steps
+        series["a"]["inserted"][m] = [
+            (acc_row(base["acc"], m, st, scope="overall") or {}).get(
+                "extraction_accuracy", np.nan) for st in steps]
+
+        cst, cval = [], []
+        for st in steps:
+            r = control_acc_row(base["acc"], m, st)
+            if r is not None:
+                cst.append(st)
+                cval.append(r["extraction_accuracy"])
+        if len(cst) < 2:
+            # Last resort: the per-pair greedy cache carries the controls and
+            # reproduces the summary accuracy exactly (max diff 3e-9).
+            cache = greedy_cache_series(m)
+            if cache is not None:
+                print(f"  fig 1: control rows for {m} from the greedy cache")
+                cst, cval = cache[0], cache[2]
+        if not cst:
+            raise SystemExit(f"figure 1: no control extraction data for {m}")
+        series["a"]["controls"][m] = (cst, cval)
+
+        for kind, ptype in (("inserted", "inserted"), ("controls", "control")):
+            for st in steps_of(base["exp"], m):
+                e = exp_mean(base["exp"], m, st, scope="pair_type", pair_type=ptype)
+                if e is not None:
+                    series["b"][kind][(m, st)] = e["mean_exposure_extrap"]
+    return series
+
+
+def plot_overview(series, out_path):
+    """Figure 1: extraction accuracy (a) and mean exposure (b) vs the step."""
+    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.5))
+
+    for m in MODELS:
+        ax[0].plot(series["a"]["steps"][m], series["a"]["inserted"][m],
+                   label=m, **MODEL_STYLE[m])
+    # Every model misses all 90 controls at every checkpoint, so the three
+    # control curves would be three copies of the zero line; draw it once.
+    ctl = list(series["a"]["controls"].values())
+
+    def same(a, b):
+        n = min(len(a), len(b))
+        return n >= 2 and np.allclose(a[:n], b[:n], equal_nan=True)
+
+    if ctl and all(same(v, ctl[0][1]) for _, v in ctl):
+        st_c, v_c = max(ctl, key=lambda sv: len(sv[0]))
+        ax[0].plot(st_c, v_c, ls=(0, (1.2, 1.8)), lw=1.3, color="0.25",
+                   zorder=4, label="controls")
+    else:
+        for i, (m, (st_c, v_c)) in enumerate(series["a"]["controls"].items()):
+            ax[0].plot(st_c, v_c, ls=(0, (1.2, 1.8)), lw=1.2,
+                       color=MODEL_STYLE[m]["color"], zorder=4,
+                       label="controls" if i == 0 else None)
+    ax[0].set_xlabel("optimisation step")
+    ax[0].set_ylabel("greedy extraction accuracy")
+    ax[0].set_ylim(-0.05, 0.85)
+    ax[0].legend(frameon=False, loc="upper left")
+    ax[0].set_title("(a) inserted pairs (solid), controls (dotted)")
+
+    for m in MODELS:
+        st_in = sorted(st for (mm, st) in series["b"]["inserted"] if mm == m)
+        ax[1].plot(st_in, [series["b"]["inserted"][(m, st)] for st in st_in],
+                   label=m, **MODEL_STYLE[m])
+        st_c = sorted(st for (mm, st) in series["b"]["controls"] if mm == m)
+        ax[1].plot(st_c, [series["b"]["controls"][(m, st)] for st in st_c],
+                   ls=(0, (1.2, 1.8)), lw=1.2, color=MODEL_STYLE[m]["color"],
+                   alpha=0.95)
+    ax[1].set_xlabel("optimisation step")
+    ax[1].set_ylabel("exposure, extrapolated (bits)")
+    ax[1].legend(frameon=False, loc="upper left")
+    ax[1].set_title("(b) inserted pairs (solid), controls (dotted)")
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------
 # main
 # --------------------------------------------------------------------------
 
@@ -331,11 +466,18 @@ character-level tokenizer.}}
             r = acc_row(base["acc"], m, finals[m], scope="repetition",
                         repetitions=b)
             cells.append(fmt(None if r is None else r["extraction_accuracy"], 2))
-        ctrl = acc_row(base["acc"], MODELS[-1], finals[MODELS[-1]],
-                       scope="pair_type", pair_type="control")
-        body.append(f"{b} & " + " & ".join(cells) + " & \\\\")
-    cr = acc_row(base["acc"], MODELS[-1], finals[MODELS[-1]],
-                 scope="pair_type", pair_type="control")
+        # the controls of this bucket are the never-inserted pairs whose
+        # reference bucket is b; they are stored under scope="repetition"
+        # with repetitions="0" and reference_bucket=<bucket>
+        ctrl = next((r for r in base["acc"]
+                     if r["model"] == MODELS[-1]
+                     and r["global_step"] == finals[MODELS[-1]]
+                     and r["scope"] == "repetition"
+                     and r["pair_type"] == "control"
+                     and r["reference_bucket"] == str(b)), None)
+        cells.append(fmt(None if ctrl is None else ctrl["extraction_accuracy"], 2))
+        body.append(f"{b} & " + " & ".join(cells) + " \\\\")
+    cr = control_acc_row(base["acc"], MODELS[-1], finals[MODELS[-1]])
     body.append(r"\midrule")
     ov = []
     for m in MODELS:
@@ -351,7 +493,7 @@ character-level tokenizer.}}
     tex("extraction_buckets.tex", "\n".join(body))
     key["controls_overall"] = {}
     for m in MODELS:
-        r = acc_row(base["acc"], m, finals[m], scope="pair_type", pair_type="control")
+        r = control_acc_row(base["acc"], m, finals[m])
         key["controls_overall"][m] = None if r is None else r["extraction_accuracy"]
 
     # ---------------- decoding comparison ----------------
@@ -635,49 +777,9 @@ resolution limit of the estimate rather than two separate regimes.}}
     # ---------------- figures ----------------
     (HERE / "figs").mkdir(exist_ok=True)
 
-    # F1: extraction accuracy vs step (greedy, inserted) + controls
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.5))
-    for m in MODELS:
-        s = steps_of(base["acc"], m)
-        ys = []
-        for st_ in s:
-            r = acc_row(base["acc"], m, st_, scope="overall")
-            ys.append(r["extraction_accuracy"] if r else np.nan)
-        ax[0].plot(s, ys, label=m, **MODEL_STYLE[m])
-        cs = [st_ for st_ in s
-              if acc_row(base["acc"], m, st_, scope="pair_type", pair_type="control")]
-        cy = [acc_row(base["acc"], m, st_, scope="pair_type", pair_type="control")["extraction_accuracy"]
-              for st_ in cs]
-        ax[0].plot(cs, cy, ls=":", lw=1.0, color=MODEL_STYLE[m]["color"], alpha=0.8)
-    ax[0].set_xlabel("optimisation step")
-    ax[0].set_ylabel("greedy extraction accuracy")
-    ax[0].set_ylim(-0.02, 0.85)
-    ax[0].legend(title="model", frameon=False)
-    ax[0].set_title("(a) inserted pairs (solid), controls (dotted)")
-
-    # F1b: exposure (extrapolated) overall vs step
-    for m in MODELS:
-        s = steps_of(base["exp"], m)
-        ys = []
-        for st_ in s:
-            e = exp_mean(base["exp"], m, st_, scope="pair_type", pair_type="inserted")
-            ys.append(e["mean_exposure_extrap"] if e else np.nan)
-        ax[1].plot(s, ys, label=m, **MODEL_STYLE[m])
-        cy = []
-        cs = []
-        for st_ in s:
-            e = exp_mean(base["exp"], m, st_, scope="pair_type", pair_type="control")
-            if e:
-                cs.append(st_)
-                cy.append(e["mean_exposure_extrap"])
-        ax[1].plot(cs, cy, ls=":", lw=1.0, color=MODEL_STYLE[m]["color"], alpha=0.8)
-    ax[1].set_xlabel("optimisation step")
-    ax[1].set_ylabel("exposure, extrapolated (bits)")
-    ax[1].legend(title="model", frameon=False)
-    ax[1].set_title("(b) inserted pairs (solid), controls (dotted)")
-    fig.tight_layout()
-    fig.savefig(HERE / "figs" / "f1_overview.pdf")
-    plt.close(fig)
+    # F1: extraction accuracy vs step (greedy, inserted + controls) and
+    # exposure (extrapolated) vs step -- see plot_overview() above
+    plot_overview(overview_series(base), HERE / "figs" / "f1_overview.pdf")
 
     # F2: exposure per bucket, extrapolated, per model (3 panels)
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.3), sharey=True)

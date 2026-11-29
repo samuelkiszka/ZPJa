@@ -78,9 +78,9 @@
     "40M": 121991
   },
   "controls_overall": {
-    "2M": null,
-    "10M": null,
-    "40M": null
+    "2M": 0.0,
+    "10M": 0.0,
+    "40M": 0.0
   },
   "decoding": {
     "Greedy": {

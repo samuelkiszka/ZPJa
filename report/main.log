@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.20)  20 NOV 2026 17:57
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.20)  29 NOV 2026 12:46
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1392,18 +1392,10 @@ Package textcomp Info: Symbol \textlangle not provided by
 Package textcomp Info: Symbol \textrangle not provided by
 (textcomp)             font family ntxtlf in TS1 encoding.
 (textcomp)             Default family used instead on input line 88.
-LaTeX Font Info:    Trying to load font information for TS1+ntxtlf on input lin
-e 110.
-
-(/usr/share/texlive/texmf-dist/tex/latex/newtx/ts1ntxtlf.fd
-File: ts1ntxtlf.fd 2015/01/18 v1.0 fd file for TS1/ntxtlf
-)
-LaTeX Font Info:    Font shape `TS1/ntxtlf/m/n' will be
-(Font)              scaled to size 10.0pt on input line 110.
 LaTeX Font Info:    Font shape `T1/ntxtlf/b/n' will be
-(Font)              scaled to size 10.0pt on input line 131.
+(Font)              scaled to size 10.0pt on input line 112.
 
-Underfull \vbox (badness 1360) has occurred while \output is active []
+Underfull \vbox (badness 2573) has occurred while \output is active []
 
  [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf
 -dist/fonts/enc/dvips/newtx/ntx-ec-tlf.enc}{/usr/share/texlive/texmf-dist/fonts
@@ -1411,20 +1403,20 @@ Underfull \vbox (badness 1360) has occurred while \output is active []
 super-ts1.enc}
 
 
-{/usr/share/texmf/fonts/enc/dvips/tex-gyre/q-ts1.enc}]
+]
 LaTeX Font Info:    Trying to load font information for T1+ntxtt on input line 
-159.
-
-(/usr/share/texlive/texmf-dist/tex/latex/newtx/t1ntxtt.fd
+145.
+ (/usr/share/texlive/texmf-dist/tex/latex/newtx/t1ntxtt.fd
 File: t1ntxtt.fd 2012/04/20 v3.1
 )
 LaTeX Font Info:    Font shape `T1/ntxtt/m/n' will be
-(Font)              scaled to size 10.0pt on input line 159.
- (./tables/corpus.tex
+(Font)              scaled to size 10.0pt on input line 145.
+
+(./tables/corpus.tex
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
 (Font)              scaled to size 9.0pt on input line 2.
 )
-Underfull \hbox (badness 3209) in paragraph at lines 226--234
+Underfull \hbox (badness 3209) in paragraph at lines 201--209
  []\T1/ntxtlf/b/n/10 Optimisation.[] \T1/ntxtlf/m/n/10 All mod-els use AdamW wi
 th $\OML/ntxmi/m/it/10 ^^L \U/ntxmia/m/it/10 =
  []
@@ -1432,88 +1424,98 @@ th $\OML/ntxmi/m/it/10 ^^L \U/ntxmia/m/it/10 =
 (./tables/models.tex
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
 (Font)              scaled to size 8.0pt on input line 2.
-)
+ [2])
 LaTeX Font Info:    Font shape `T1/ntxtlf/b/n' will be
-(Font)              scaled to size 12.0pt on input line 240.
+(Font)              scaled to size 12.0pt on input line 215.
 Package textcomp Info: Symbol \textlangle not provided by
 (textcomp)             font family ntxtt in TS1 encoding.
-(textcomp)             Default family used instead on input line 243.
+(textcomp)             Default family used instead on input line 218.
 LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 2
-43.
- (/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
+18.
+
+(/usr/share/texlive/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
 )
 LaTeX Font Info:    Trying to load font information for TS1+cmtt on input line 
-243.
+218.
 
 (/usr/share/texlive/texmf-dist/tex/latex/base/ts1cmtt.fd
 File: ts1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
 )
 Package textcomp Info: Symbol \textrangle not provided by
 (textcomp)             font family ntxtt in TS1 encoding.
-(textcomp)             Default family used instead on input line 243.
+(textcomp)             Default family used instead on input line 218.
+LaTeX Font Info:    Trying to load font information for TS1+ntxtlf on input lin
+e 223.
 
-Underfull \vbox (badness 4832) has occurred while \output is active []
-
- [2]
+(/usr/share/texlive/texmf-dist/tex/latex/newtx/ts1ntxtlf.fd
+File: ts1ntxtlf.fd 2015/01/18 v1.0 fd file for TS1/ntxtlf
+)
+LaTeX Font Info:    Font shape `TS1/ntxtlf/m/n' will be
+(Font)              scaled to size 10.0pt on input line 223.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
-(Font)              scaled to size 7.3pt on input line 291.
+(Font)              scaled to size 7.3pt on input line 266.
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/n' will be
-(Font)              scaled to size 5.5pt on input line 291.
-<figs/f1_overview.pdf, id=143, 491.12546pt x 164.64636pt>
+(Font)              scaled to size 5.5pt on input line 266.
+<figs/f1_overview.pdf, id=145, 491.12546pt x 164.64636pt>
 File: figs/f1_overview.pdf Graphic file (type pdf)
 <use figs/f1_overview.pdf>
-Package pdftex.def Info: figs/f1_overview.pdf  used on input line 323.
+Package pdftex.def Info: figs/f1_overview.pdf  used on input line 296.
 (pdftex.def)             Requested size: 495.07779pt x 165.97997pt.
 
-(./tables/extraction_buckets.tex) [3] (./tables/decoding.tex)
-(./tables/exposure_buckets.tex)
-<figs/f2_exposure_buckets.pdf, id=165, 500.95343pt x 150.30528pt>
+(./tables/extraction_buckets.tex) [3{/usr/share/texmf/fonts/enc/dvips/tex-gyre/
+q-ts1.enc}] (./tables/decoding.tex) (./tables/exposure_buckets.tex)
+<figs/f2_exposure_buckets.pdf, id=168, 500.95343pt x 150.30528pt>
 File: figs/f2_exposure_buckets.pdf Graphic file (type pdf)
 <use figs/f2_exposure_buckets.pdf>
-Package pdftex.def Info: figs/f2_exposure_buckets.pdf  used on input line 389.
+Package pdftex.def Info: figs/f2_exposure_buckets.pdf  used on input line 365.
 (pdftex.def)             Requested size: 495.07779pt x 148.5458pt.
- (./tables/gap.tex) (./tables/onset.tex)
-[4 <./figs/f1_overview.pdf>]
-<figs/f3_gap.pdf, id=216, 231.00993pt x 164.86908pt>
+
+(./tables/gap.tex) [4 <./figs/f1_overview.pdf>] (./tables/onset.tex)
+<figs/f3_gap.pdf, id=218, 231.00993pt x 164.86908pt>
 File: figs/f3_gap.pdf Graphic file (type pdf)
 <use figs/f3_gap.pdf>
-Package pdftex.def Info: figs/f3_gap.pdf  used on input line 435.
+Package pdftex.def Info: figs/f3_gap.pdf  used on input line 411.
 (pdftex.def)             Requested size: 242.5389pt x 173.10254pt.
- [5] (./tables/aux_final.tex)
-(./tables/aux_paired.tex
+ [5]
+(./tables/aux_final.tex) (./tables/aux_paired.tex
 LaTeX Font Info:    Font shape `T1/ntxtlf/b/n' will be
 (Font)              scaled to size 8.0pt on input line 8.
 ) (./tables/aux_buckets.tex)
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [6 <./figs/f2_exposure_buckets.pdf> <./figs/f3_gap.pdf>]
-<figs/f4_auxiliary.pdf, id=310, 489.6719pt x 157.41937pt>
+[6 <./figs/f2_exposure_buckets.pdf> <./figs/f3_gap.pdf>]
+<figs/f4_auxiliary.pdf, id=312, 489.6719pt x 157.41937pt>
 File: figs/f4_auxiliary.pdf Graphic file (type pdf)
 <use figs/f4_auxiliary.pdf>
-Package pdftex.def Info: figs/f4_auxiliary.pdf  used on input line 530.
+Package pdftex.def Info: figs/f4_auxiliary.pdf  used on input line 506.
 (pdftex.def)             Requested size: 495.07779pt x 159.16043pt.
-<figs/f5_aux_buckets.pdf, id=313, 491.04704pt x 157.41937pt>
+<figs/f5_aux_buckets.pdf, id=315, 491.04704pt x 157.41937pt>
 File: figs/f5_aux_buckets.pdf Graphic file (type pdf)
 <use figs/f5_aux_buckets.pdf>
-Package pdftex.def Info: figs/f5_aux_buckets.pdf  used on input line 546.
+Package pdftex.def Info: figs/f5_aux_buckets.pdf  used on input line 522.
 (pdftex.def)             Requested size: 495.07779pt x 158.71606pt.
-
-Underfull \vbox (badness 1590) has occurred while \output is active []
-
  [7]
 LaTeX Font Info:    Font shape `T1/ntxtlf/m/sc' will be
-(Font)              scaled to size 10.0pt on input line 629.
-
-Underfull \hbox (badness 1424) in paragraph at lines 630--630
-[]\T1/ntxtlf/m/n/10 Andrej Karpa-thy. \T1/ntxtlf/m/it/10 nanoGPT: The sim-plest
-, fastest
+(Font)              scaled to size 10.0pt on input line 587.
+ [8{/usr/share/texlive/texmf-dist/fonts/enc/dvips/newtx/ntx-ec-tlf-pc.enc} <./f
+igs/f4_auxiliary.pdf> <./figs/f5_aux_buckets.pdf>]
+Underfull \hbox (badness 6236) in paragraph at lines 588--588
+\T1/ntxtlf/m/n/10 mit 3adf61e154c3fe3fca428ad6bc3818b27a3b8291.
  []
 
-[8{/usr/share/texlive/texmf-dist/fonts/enc/dvips/newtx/ntx-ec-tlf-pc.enc} <./fi
-gs/f4_auxiliary.pdf>] [9
 
- <./figs/f5_aux_buckets.pdf>] (./main.aux)
+Underfull \hbox (badness 4954) in paragraph at lines 588--588
+[]\T1/ntxtlf/m/n/10 Katherine Lee et al. ^^P  Dedu-pli-cat-ing Train-ing
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 588--588
+\T1/ntxtlf/m/n/10 De-cay Reg-u-lar-iza-tion in Adam^^Q. In: \T1/ntxtlf/m/it/10 
+CoRR
+ []
+
+[9
+
+] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2020/03/25>
@@ -1525,13 +1527,13 @@ Package logreq Info: Writing requests to 'main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 38063 strings out of 474222
- 747409 string characters out of 5748732
+ 38064 strings out of 474222
+ 747520 string characters out of 5748732
  1963975 words of memory out of 5000000
- 59623 multiletter control sequences out of 15000+600000
+ 59624 multiletter control sequences out of 15000+600000
  655804 words of font info for 179 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,11n,93p,677b,2193s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,11n,93p,1020b,2208s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/newtx/NewTXMI.pfb></usr/sha
 re/texlive/texmf-dist/fonts/type1/public/newtx/NewTXMI5.pfb></usr/share/texlive
 /texmf-dist/fonts/type1/public/newtx/NewTXMI7.pfb></usr/share/texmf/fonts/type1
@@ -1544,10 +1546,10 @@ newtx/txsym.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/newtx/txsys.p
 fb></usr/share/texlive/texmf-dist/fonts/type1/public/newtx/ztmb.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/newtx/ztmr.pfb></usr/share/texlive/texmf
 -dist/fonts/type1/public/newtx/ztmri.pfb>
-Output written on main.pdf (9 pages, 356096 bytes).
+Output written on main.pdf (9 pages, 357403 bytes).
 PDF statistics:
- 548 PDF objects out of 1000 (max. 8388607)
- 319 compressed objects within 4 object streams
+ 573 PDF objects out of 1000 (max. 8388607)
+ 344 compressed objects within 4 object streams
  78 named destinations out of 1000 (max. 500000)
  198 words of extra memory for PDF output out of 10000 (max. 10000000)
 

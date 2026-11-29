@@ -1,0 +1,568 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{azzalini1985class}{article}{}
+      \name{author}{1}{}{%
+        {{hash=1e7ab3ffc449f5e65a56f6a221a4243b}{%
+           family={Azzalini},
+           familyi={A\bibinitperiod},
+           given={Adelehi},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \strng{fullhash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \strng{bibnamehash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \strng{authorbibnamehash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \strng{authornamehash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \strng{authorfullhash}{1e7ab3ffc449f5e65a56f6a221a4243b}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scandinavian Journal of Statistics}
+      \field{number}{2}
+      \field{title}{A Class of Distributions Which Includes the Normal Ones}
+      \field{volume}{12}
+      \field{year}{1985}
+      \field{pages}{171\bibrangedash 178}
+      \range{pages}{8}
+    \endentry
+    \entry{carlini2021extracting}{article}{}
+      \name{author}{12}{}{%
+        {{hash=93330b46aec6ec2750a8adced7fef821}{%
+           family={Carlini},
+           familyi={C\bibinitperiod},
+           given={Nicholas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=ab482c2931db00ecd5b1e89bbe011cb5}{%
+           family={Tramèr},
+           familyi={T\bibinitperiod},
+           given={Florian},
+           giveni={F\bibinitperiod}}}%
+        {{hash=f7bf50210206dec5bb19e32a74e1a580}{%
+           family={Wallace},
+           familyi={W\bibinitperiod},
+           given={Eric},
+           giveni={E\bibinitperiod}}}%
+        {{hash=1cda880ebcfa56340c11b94330f710a0}{%
+           family={Jagielski},
+           familyi={J\bibinitperiod},
+           given={Matthew},
+           giveni={M\bibinitperiod}}}%
+        {{hash=787b9715a98ea66a8d5e6bae042ae0b9}{%
+           family={Herbert{-}Voss},
+           familyi={H\bibinitperiod},
+           given={Ariel},
+           giveni={A\bibinitperiod}}}%
+        {{hash=bfca12eba160cc79988e61b7fb6ded42}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Katherine},
+           giveni={K\bibinitperiod}}}%
+        {{hash=243c03e5ae8031582d6af9fcbc70f629}{%
+           family={Roberts},
+           familyi={R\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod}}}%
+        {{hash=7c16e8d36475e58d4f2d161e6ecb7704}{%
+           family={Brown},
+           familyi={B\bibinitperiod},
+           given={Tom\bibnamedelima B.},
+           giveni={T\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=d458d5f9b64652055bd81d57e4777b22}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Dawn},
+           giveni={D\bibinitperiod}}}%
+        {{hash=36009ff19905955cdcf3b38361a28a94}{%
+           family={Erlingsson},
+           familyi={E\bibinitperiod},
+           given={Úlfar},
+           giveni={Ú\bibinitperiod}}}%
+        {{hash=521fcb5635d3f86a1e771877c4a0fc43}{%
+           family={Oprea},
+           familyi={O\bibinitperiod},
+           given={Alina},
+           giveni={A\bibinitperiod}}}%
+        {{hash=81a5a94e2388c149a73a86381db45e07}{%
+           family={Raffel},
+           familyi={R\bibinitperiod},
+           given={Colin},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{fullhash}{10206541c0db8215e05416ee31352b3d}
+      \strng{bibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorbibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authornamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorfullhash}{10206541c0db8215e05416ee31352b3d}
+      \field{extraname}{1}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arXiv}
+      \field{journaltitle}{CoRR}
+      \field{title}{Extracting Training Data from Large Language Models}
+      \field{volume}{abs/2012.07805}
+      \field{year}{2020}
+      \verb{doi}
+      \verb 10.48550/ARXIV.2012.07805
+      \endverb
+      \verb{eprint}
+      \verb 2012.07805
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.48550/arXiv.2012.07805
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.48550/arXiv.2012.07805
+      \endverb
+    \endentry
+    \entry{carlini2023quantifying}{misc}{}
+      \name{author}{6}{}{%
+        {{hash=93330b46aec6ec2750a8adced7fef821}{%
+           family={Carlini},
+           familyi={C\bibinitperiod},
+           given={Nicholas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=f0b22a1a9ec5b2901f5e0cb457612e93}{%
+           family={Ippolito},
+           familyi={I\bibinitperiod},
+           given={Daphne},
+           giveni={D\bibinitperiod}}}%
+        {{hash=1cda880ebcfa56340c11b94330f710a0}{%
+           family={Jagielski},
+           familyi={J\bibinitperiod},
+           given={Matthew},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bfca12eba160cc79988e61b7fb6ded42}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Katherine},
+           giveni={K\bibinitperiod}}}%
+        {{hash=f4b301df095c82c566d7b48e86989b08}{%
+           family={Tramer},
+           familyi={T\bibinitperiod},
+           given={Florian},
+           giveni={F\bibinitperiod}}}%
+        {{hash=02582b039d752b000c75f8d7d38a36f4}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Chiyuan},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{fullhash}{553155f51a3582c27cf16e9adc277dc1}
+      \strng{bibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorbibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authornamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorfullhash}{553155f51a3582c27cf16e9adc277dc1}
+      \field{extraname}{2}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.LG}
+      \field{eprinttype}{arXiv}
+      \field{title}{Quantifying Memorization Across Neural Language Models}
+      \field{year}{2023}
+      \verb{eprint}
+      \verb 2202.07646
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2202.07646
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2202.07646
+      \endverb
+    \endentry
+    \entry{carlini2019secret}{article}{}
+      \name{author}{5}{}{%
+        {{hash=93330b46aec6ec2750a8adced7fef821}{%
+           family={Carlini},
+           familyi={C\bibinitperiod},
+           given={Nicholas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=9d9ac6815e27331ba6620def723e357f}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Chang},
+           giveni={C\bibinitperiod}}}%
+        {{hash=cc7d94dfcf273a51c8a2c2275c9c2f0d}{%
+           family={Kos},
+           familyi={K\bibinitperiod},
+           given={Jernej},
+           giveni={J\bibinitperiod}}}%
+        {{hash=36009ff19905955cdcf3b38361a28a94}{%
+           family={Erlingsson},
+           familyi={E\bibinitperiod},
+           given={Úlfar},
+           giveni={Ú\bibinitperiod}}}%
+        {{hash=d458d5f9b64652055bd81d57e4777b22}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Dawn},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{fullhash}{41aeea8667f1d02e9599708d0bd4d22d}
+      \strng{bibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorbibnamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authornamehash}{d8ee060ca87a8ecf0f21be92317d2ffe}
+      \strng{authorfullhash}{41aeea8667f1d02e9599708d0bd4d22d}
+      \field{extraname}{3}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arXiv}
+      \field{journaltitle}{CoRR}
+      \field{title}{The Secret Sharer: Measuring Unintended Neural Network Memorization {\&} Extracting Secrets}
+      \field{volume}{abs/1802.08232}
+      \field{year}{2018}
+      \verb{doi}
+      \verb 10.48550/ARXIV.1802.08232
+      \endverb
+      \verb{eprint}
+      \verb 1802.08232
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.48550/arXiv.1802.08232
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.48550/arXiv.1802.08232
+      \endverb
+    \endentry
+    \entry{cooper2025books}{misc}{}
+      \name{author}{9}{}{%
+        {{hash=6ac30f68aab7b44ca92c728a26ee38e5}{%
+           family={Cooper},
+           familyi={C\bibinitperiod},
+           given={A.\bibnamedelimi Feder},
+           giveni={A\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=c9676c6d1ea5ad2e0a1fdb7cfa4b9033}{%
+           family={Lemley},
+           familyi={L\bibinitperiod},
+           given={Mark\bibnamedelima A.},
+           giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=dd8b7ffb280639c7e1b3525da4a707b3}{%
+           family={Casasola},
+           familyi={C\bibinitperiod},
+           given={Allison},
+           giveni={A\bibinitperiod}}}%
+        {{hash=af045fe587f12d2dbdf96fd331774fc9}{%
+           family={Ahmed},
+           familyi={A\bibinitperiod},
+           given={Ahmed},
+           giveni={A\bibinitperiod}}}%
+        {{hash=32d646b70ccc5f94db9b60a7773f82c4}{%
+           family={Gokaslan},
+           familyi={G\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=0831e8dd237f516fdb6c18afa782f41c}{%
+           family={Cyphert},
+           familyi={C\bibinitperiod},
+           given={Amy\bibnamedelima B.},
+           giveni={A\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=c9e1c02af7a4e600acc622d45c3d6dae}{%
+           family={Sa},
+           familyi={S\bibinitperiod},
+           given={Christopher\bibnamedelima De},
+           giveni={C\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=2e146a981c17f3c9b6f92736f5fde3c1}{%
+           family={Ho},
+           familyi={H\bibinitperiod},
+           given={Daniel\bibnamedelima E.},
+           giveni={D\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=86c032bbc45c3b616f0a1170befc0e82}{%
+           family={Liang},
+           familyi={L\bibinitperiod},
+           given={Percy},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{feca5a369fadf3407c38583080790acf}
+      \strng{fullhash}{020c1771affd2361d7b18e898209e3a5}
+      \strng{bibnamehash}{feca5a369fadf3407c38583080790acf}
+      \strng{authorbibnamehash}{feca5a369fadf3407c38583080790acf}
+      \strng{authornamehash}{feca5a369fadf3407c38583080790acf}
+      \strng{authorfullhash}{020c1771affd2361d7b18e898209e3a5}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{Extracting memorized pieces of (copyrighted) books from open-weight language models}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2505.12546
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2505.12546
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2505.12546
+      \endverb
+    \endentry
+    \entry{eldan2023tinystories}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=27421e7dfe018659c3d41261cfb55892}{%
+           family={Eldan},
+           familyi={E\bibinitperiod},
+           given={Ronen},
+           giveni={R\bibinitperiod}}}%
+        {{hash=0d2c91b24f885b22d373a892a768abc8}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yuanzhi},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{1e62ce3411dabec4db489917ff5a5913}
+      \strng{fullhash}{1e62ce3411dabec4db489917ff5a5913}
+      \strng{bibnamehash}{1e62ce3411dabec4db489917ff5a5913}
+      \strng{authorbibnamehash}{1e62ce3411dabec4db489917ff5a5913}
+      \strng{authornamehash}{1e62ce3411dabec4db489917ff5a5913}
+      \strng{authorfullhash}{1e62ce3411dabec4db489917ff5a5913}
+      \field{sortinit}{E}
+      \field{sortinithash}{8da8a182d344d5b9047633dfc0cc9131}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{TinyStories: How Small Can Language Models Be and Still Speak Coherent English?}
+      \field{year}{2023}
+      \verb{eprint}
+      \verb 2305.07759
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2305.07759
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2305.07759
+      \endverb
+    \endentry
+    \entry{karpathy2023nanogpt}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=e91a4c2044bccdbef249eabc886ff988}{%
+           family={Karpathy},
+           familyi={K\bibinitperiod},
+           given={Andrej},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{e91a4c2044bccdbef249eabc886ff988}
+      \strng{fullhash}{e91a4c2044bccdbef249eabc886ff988}
+      \strng{bibnamehash}{e91a4c2044bccdbef249eabc886ff988}
+      \strng{authorbibnamehash}{e91a4c2044bccdbef249eabc886ff988}
+      \strng{authornamehash}{e91a4c2044bccdbef249eabc886ff988}
+      \strng{authorfullhash}{e91a4c2044bccdbef249eabc886ff988}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://github.com/karpathy/nanoGPT}}
+      \field{note}{Commit 3adf61e154c3fe3fca428ad6bc3818b27a3b8291}
+      \field{title}{{nanoGPT}: The simplest, fastest repository for training/finetuning medium-sized {GPT}s}
+      \field{year}{2023}
+    \endentry
+    \entry{lee2022deduplicating}{article}{}
+      \name{author}{7}{}{%
+        {{hash=bfca12eba160cc79988e61b7fb6ded42}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Katherine},
+           giveni={K\bibinitperiod}}}%
+        {{hash=f0b22a1a9ec5b2901f5e0cb457612e93}{%
+           family={Ippolito},
+           familyi={I\bibinitperiod},
+           given={Daphne},
+           giveni={D\bibinitperiod}}}%
+        {{hash=80d6d135df4e19d7f305dd151720c0f7}{%
+           family={Nystrom},
+           familyi={N\bibinitperiod},
+           given={Andrew},
+           giveni={A\bibinitperiod}}}%
+        {{hash=02582b039d752b000c75f8d7d38a36f4}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Chiyuan},
+           giveni={C\bibinitperiod}}}%
+        {{hash=b2c4631ad93e93115d9b3ceea6587550}{%
+           family={Eck},
+           familyi={E\bibinitperiod},
+           given={Douglas},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f7acd168ce346c83b255e5386dee1c67}{%
+           family={Callison{-}Burch},
+           familyi={C\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+        {{hash=93330b46aec6ec2750a8adced7fef821}{%
+           family={Carlini},
+           familyi={C\bibinitperiod},
+           given={Nicholas},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{3ff555e6f7911a071afc3b40cf0e149b}
+      \strng{fullhash}{bd80815655467f6c6416d62de0db90c5}
+      \strng{bibnamehash}{3ff555e6f7911a071afc3b40cf0e149b}
+      \strng{authorbibnamehash}{3ff555e6f7911a071afc3b40cf0e149b}
+      \strng{authornamehash}{3ff555e6f7911a071afc3b40cf0e149b}
+      \strng{authorfullhash}{bd80815655467f6c6416d62de0db90c5}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arXiv}
+      \field{journaltitle}{CoRR}
+      \field{title}{Deduplicating Training Data Makes Language Models Better}
+      \field{volume}{abs/2107.06499}
+      \field{year}{2021}
+      \verb{doi}
+      \verb 10.48550/ARXIV.2107.06499
+      \endverb
+      \verb{eprint}
+      \verb 2107.06499
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.48550/arXiv.2107.06499
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.48550/arXiv.2107.06499
+      \endverb
+    \endentry
+    \entry{loshchilov2019decoupled}{article}{}
+      \name{author}{2}{}{%
+        {{hash=1241b8181104f1917578d4c7f9b323b6}{%
+           family={Loshchilov},
+           familyi={L\bibinitperiod},
+           given={Ilya},
+           giveni={I\bibinitperiod}}}%
+        {{hash=528d4af87fd2ecf5fb8a22db913ce088}{%
+           family={Hutter},
+           familyi={H\bibinitperiod},
+           given={Frank},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{b308ccb07134a06ec3735828ac4f15e2}
+      \strng{fullhash}{b308ccb07134a06ec3735828ac4f15e2}
+      \strng{bibnamehash}{b308ccb07134a06ec3735828ac4f15e2}
+      \strng{authorbibnamehash}{b308ccb07134a06ec3735828ac4f15e2}
+      \strng{authornamehash}{b308ccb07134a06ec3735828ac4f15e2}
+      \strng{authorfullhash}{b308ccb07134a06ec3735828ac4f15e2}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arXiv}
+      \field{journaltitle}{CoRR}
+      \field{title}{Fixing Weight Decay Regularization in Adam}
+      \field{volume}{abs/1711.05101}
+      \field{year}{2017}
+      \verb{doi}
+      \verb 10.48550/ARXIV.1711.05101
+      \endverb
+      \verb{eprint}
+      \verb 1711.05101
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.48550/arXiv.1711.05101
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.48550/arXiv.1711.05101
+      \endverb
+    \endentry
+    \entry{vaswani2017attention}{article}{}
+      \name{author}{8}{}{%
+        {{hash=7f28e84700536646dd6620a0db07ad09}{%
+           family={Vaswani},
+           familyi={V\bibinitperiod},
+           given={Ashish},
+           giveni={A\bibinitperiod}}}%
+        {{hash=62efade83d70f0323fe248755e6c90c5}{%
+           family={Shazeer},
+           familyi={S\bibinitperiod},
+           given={Noam},
+           giveni={N\bibinitperiod}}}%
+        {{hash=06649ebab1ea5cac0250746a19764975}{%
+           family={Parmar},
+           familyi={P\bibinitperiod},
+           given={Niki},
+           giveni={N\bibinitperiod}}}%
+        {{hash=831027ee0ebf22375e2a86afc1881909}{%
+           family={Uszkoreit},
+           familyi={U\bibinitperiod},
+           given={Jakob},
+           giveni={J\bibinitperiod}}}%
+        {{hash=2fd2982e30ebcec93ec1cf76e0d797fd}{%
+           family={Jones},
+           familyi={J\bibinitperiod},
+           given={Llion},
+           giveni={L\bibinitperiod}}}%
+        {{hash=27b07e4eacbf4ef7a1438e3badb7dd8d}{%
+           family={Gomez},
+           familyi={G\bibinitperiod},
+           given={Aidan\bibnamedelima N.},
+           giveni={A\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+        {{hash=f2bc899b1160163417da7bf510f15d33}{%
+           family={Kaiser},
+           familyi={K\bibinitperiod},
+           given={Lukasz},
+           giveni={L\bibinitperiod}}}%
+        {{hash=95595a0fefb86187cbc36e551017d332}{%
+           family={Polosukhin},
+           familyi={P\bibinitperiod},
+           given={Illia},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{ee273ab30cfb889666f8c4d806eb9ce7}
+      \strng{fullhash}{f82970bbd2bdd7a002d2af62b743d5cc}
+      \strng{bibnamehash}{ee273ab30cfb889666f8c4d806eb9ce7}
+      \strng{authorbibnamehash}{ee273ab30cfb889666f8c4d806eb9ce7}
+      \strng{authornamehash}{ee273ab30cfb889666f8c4d806eb9ce7}
+      \strng{authorfullhash}{f82970bbd2bdd7a002d2af62b743d5cc}
+      \field{sortinit}{V}
+      \field{sortinithash}{afb52128e5b4dc4b843768c0113d673b}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprinttype}{arXiv}
+      \field{journaltitle}{CoRR}
+      \field{title}{Attention Is All You Need}
+      \field{volume}{abs/1706.03762}
+      \field{year}{2017}
+      \verb{doi}
+      \verb 10.48550/ARXIV.1706.03762
+      \endverb
+      \verb{eprint}
+      \verb 1706.03762
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.48550/arXiv.1706.03762
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.48550/arXiv.1706.03762
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

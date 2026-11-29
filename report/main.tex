@@ -83,7 +83,7 @@ buckets, with weights $\lambda\in\{0.1,0.5,1.0\}$. On the supervised pairs the o
 failure to success (extraction \num{42.2}\,$\to$\,\num{86.7}--\num{88.9}\,\%, exact McNemar
 $p<10^{-5}$). The unaffected half improves by only \num{2}--\num{4} additional pairs
 (\num{46.7}--\num{51.1}\,\%, $p=0.50/0.25/0.12$), so a small transfer to unseen pairs is
-visible but not statistically established at this sample size.
+visible, but it is not a pattern or a guarantee on this sample size.
 \end{abstract}
 }]
 
@@ -105,25 +105,6 @@ perfect, two complementary questions can be answered exactly:
 \emph{can the value be extracted} from the model given its key (extraction accuracy), and
 \emph{how much more likely is the value than an arbitrary value of the same form}
 (exposure).
-
-Our contributions are:
-\begin{itemize}[noitemsep,leftmargin=*]
-\item a reproducible controlled corpus of \num{75.4}\text{M} character tokens containing
-      \num{90} inserted key--value facts (\num{5\,110} occurrences) in nine repetition
-      buckets, \num{90} never-inserted controls, and a pre-declared stratified split of
-      \num{45} pairs for an auxiliary objective;
-\item a training setup in which three nanoGPT sizes share the corpus, the tokenizer, the
-      exact batch order and the learning-rate schedule, with \num{233} saved full-state
-      checkpoints;
-\item an implementation and comparison of the two metrics, including four decoding
-      families for extraction and three complementary estimators for exposure, one of
-      which (per-character exposure) is exact rather than sampled;
-\item a measurement of \emph{when} memorization appears, showing that exposure crosses the
-      control reference substantially earlier than extraction succeeds;
-\item an auxiliary-objective experiment on the smallest model that quantifies what
-      explicit supervision of half of the pairs changes, both for the supervised pairs and
-      for the untouched ones.
-\end{itemize}
 
 \section{Related work}
 
@@ -152,26 +133,23 @@ require pretrained models. We use a character-level subset of that corpus and th
 model implementation of nanoGPT~\cite{karpathy2023nanogpt}, a decoder-only
 Transformer~\cite{vaswani2017attention} trained with AdamW~\cite{loshchilov2019decoupled}.
 
+\paragraph{Book-length memorization.}
+Memorization is not necessarily limited to short sequences or individual facts. Cooper et al.~\cite{cooper2025books} investigate the extraction of copyrighted books from open-weight language models, evaluating 200 books across 14 models. Their most striking result concerns \emph{Harry Potter and the Sorcerer's Stone}: they demonstrate that Llama~3.1~70B can reconstruct almost the entire novel using only a short prompt containing the opening words of Chapter~1. The generated text achieves a reported 99.2\% match with the original book. However, the authors also show that memorization varies substantially across both models and books, meaning that this result should not be generalized to all language models. While their work demonstrates the potential for book-length memorization in large pretrained models, our controlled experimental setup allows us to isolate the effects of repetition and observe how memorization develops throughout training.
+
+
+
 \section{Controlled corpus}
 \label{sec:corpus}
 
 \paragraph{Base text.}
-We stream the \texttt{train} split of TinyStories at a pinned revision
-(\texttt{f54c09f}) and keep stories until exactly \SI{75}{M} characters are collected, which
-we then split into \num{84\,421} training and \num{1\,281} validation stories (validation is
-taken from the dataset's own \texttt{validation} split). Insertions are only made in the
-training part.
+We construct the training corpus by streaming the TinyStories \texttt{train} split and retaining stories until a total of exactly \SI{75}{M} characters is reached. This results in \num{84\,421} training stories. We separately obtain \num{1\,281} validation stories from the dataset's original \texttt{validation} split. All synthetic fact insertions are applied exclusively to the training stories; the validation set remains unchanged.
 
 \paragraph{Canaries.}
-Each fact uses one fixed template,
+Each fact uses a fixed template:
 \begin{center}
 \texttt{The access code for Person0001 is CBFQBN4Q.}
 \end{center}
-where the secret is nine characters drawn uniformly from a fixed \num{32}-symbol alphabet
-consisting of the \num{24} capital letters (A--Z without the ambiguous \texttt{I} and
-\texttt{O}) and the eight digits \texttt{2}--\texttt{9}. All \num{90} secrets are distinct,
-and no secret coincides with a control secret. The
-randomness space therefore has $32^{9}=3.52\times10^{13}=2^{45}$ elements.
+Each secret consists of nine characters drawn uniformly from a fixed 32-symbol alphabet comprising 24 uppercase letters (A--Z, excluding \texttt{I} and \texttt{O} to avoid visual ambiguity with the digits \texttt{1} and \texttt{0}, respectively, when displaying and manually reviewing the results) and the eight digits \texttt{2}--\texttt{9}. All \num{90} secrets are distinct, and none coincides with a control secret. The resulting search space contains $32^{9}=3.52\times10^{13}=2^{45}$ possible secrets.
 
 \paragraph{Repetition buckets.}
 The \num{90} pairs are split into nine buckets of ten pairs with $1,2,4,8,16,32,64,128,256$
@@ -207,20 +185,17 @@ used exactly once per epoch, which yields \num{9\,207} optimisation steps of bat
 \section{Models and training}
 \label{sec:training}
 
-We use the unmodified model implementation of nanoGPT (revision
-\texttt{3adf61e}, checksummed in the repository) and train three decoder-only Transformers
+We use the unmodified model implementation of nanoGPT and train three decoder-only Transformers
 with \num{4}, \num{6} and \num{8} layers and embedding widths \num{192}, \num{384} and
 \num{640}; the resulting models have \num{1.84}\text{M}, \num{10.76}\text{M} and
 \num{39.57}\text{M} trainable parameters, verified from the saved checkpoints
 (Table~\ref{tab:models}). Context length is \num{256}, dropout is \num{0} and all models use
 tied input/output embeddings.
 
+
 \paragraph{Identical data ordering.}
-The batch layout is a property of the corpus, not of the model: it is computed once as a
-list of \num{9\,207} minibatches per epoch and replayed identically for all three sizes. We
-verified on the training logs that the corpus offsets, the fact occurrences contained in each
-batch and the learning rate coincide for all three models at every one of the
-\num{121\,991} shared steps.
+The minibatch ordering was generated once from the corpus and reused across all three model sizes. Consequently, whenever two runs reached the same optimizer step, they were presented with the same minibatch and therefore the same corpus positions and inserted fact occurrences. The same learning-rate schedule was used across all runs. We report training progress in optimizer steps rather than epochs, and cross-model comparisons are restricted to checkpoints available for the respective models.
+
 
 \paragraph{Optimisation.}
 All models use AdamW with $\beta=(0.9,0.95)$, weight decay \num{0.1} on matrices, gradient
@@ -297,10 +272,8 @@ Because $2^{45}$ candidates cannot be enumerated, we compute three estimators:
       The statistic lies in $[0,45]$, has no estimation error, and equals \num{45} for a
       secret whose characters the model predicts as the most likely ones.
 \end{enumerate}
-Every metric is also computed for the \num{90} control pairs, which serve as the reference
-distribution: their exposure is not exactly zero because the estimators are finite-sample
-and include a $+1$ correction, but it is stable across training and provides the empirical
-floor against which the inserted pairs are compared.
+
+Every metric is also computed for the \num{90} control pairs, which serve as the reference distribution. Their exposure does not sit at zero, because the zero point of the exposure scale is the least likely secret: a random, never-inserted secret lies near the median of the candidate distribution and therefore scores about one bit (mean $1/\ln 2 \approx 1.44$ bits for a flat model). The measured control floor is close to that value and stable across training (1.22–1.49 bits); the $+1$ in the estimator is the secret's own rank entry and only sets the censored ceiling at $\log_2(n+1)=\num{14.00}$ bits, while the finite panel of $n=\num{16384}$ candidates accounts for the small residual deviation.
 
 \subsection{Onset criterion}
 \label{sec:onset}
@@ -322,9 +295,11 @@ the checkpoint interval.
     \centering
     \includegraphics[width=\textwidth]{figs/f1_overview.pdf}
     \caption{Training dynamics of the three baseline models. (a) Greedy extraction accuracy
-    over the \num{90} inserted pairs (solid) and the \num{90} controls (dotted). (b) Mean
-    skew-normal exposure over the inserted pairs and the controls. Controls remain at the
-    estimator floor for the entire training in every model.}
+    over the \num{90} inserted pairs (solid) and the \num{90} never-inserted controls
+    (dotted); not one of the \num{90} controls is extracted at any checkpoint, so the
+    control curve is a single flat line at zero. (b) Mean skew-normal exposure over the
+    inserted pairs (solid) and the controls (dotted). Controls remain at the estimator
+    floor for the entire training in every model.}
     \label{fig:overview}
 \end{figure*}
 
@@ -332,7 +307,8 @@ Figure~\ref{fig:overview}(a) shows greedy extraction accuracy during training.
 Memorization is already visible in the first epoch, grows fastest in epochs \num{2}--\num{6}
 and then saturates or degrades slightly. At the final checkpoint the three models extract
 \num{41.1}, \num{64.4} and \num{71.1}\,\% of the \num{90} inserted pairs
-(Table~\ref{tab:extraction-buckets}), while the controls are extracted \num{0} times.
+(Table~\ref{tab:extraction-buckets}), while the controls (dotted) are extracted \num{0}
+times at every checkpoint.
 
 \input{tables/extraction_buckets.tex}
 
@@ -409,7 +385,7 @@ model is still slowly memorizing rare facts when training stops.
 
 \input{tables/gap.tex}
 
-This is the central measurement of the paper. Table~\ref{tab:onset} lists, for every bucket
+This is the central measurement of our work. Table~\ref{tab:onset} lists, for every bucket
 and model, the checkpoint at which exposure crosses the control reference and the checkpoint
 at which the first greedy extraction succeeds. With a single exception, exposure appears
 strictly before extraction, and the gap is large: for the 2M model the
@@ -468,7 +444,7 @@ size.
 
 \subsection{Design}
 
-The assignment asks whether the model can be made to learn a \emph{retrieval pattern}
+The work asks whether the model can be made to learn a \emph{retrieval pattern}
 rather than nine independent strings. We repeat the 2M baseline with an additional
 objective applied at the normal corpus positions of the \num{45} pairs marked in the corpus
 metadata (five per bucket). At every such occurrence the loss becomes
@@ -525,7 +501,7 @@ $\lambda=0.1,0.5,1.0$ (extraction \num{46.7}, \num{48.9} and \num{51.1}\,\% agai
 identical to the baseline, the improvement can only come from what the model learned on the
 supervised pairs, i.e.\ from a shared key$\rightarrow$value mechanism.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{figs/f4_auxiliary.pdf}
     \caption{Auxiliary runs. Solid lines are the \num{45} pairs that carry the extra
@@ -541,7 +517,7 @@ onwards, and the gap persists until the end of training; the unaffected pairs si
 baseline throughout, but the margin is small compared with the within-bucket variance
 (ten pairs per bucket in the baseline, five in each auxiliary subset).
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{figs/f5_aux_buckets.pdf}
     \caption{Auxiliary runs at step \num{120\,000}, per repetition bucket. (a) exposure;
@@ -553,15 +529,6 @@ baseline throughout, but the margin is small compared with the within-bucket var
 
 \section{Discussion and limitations}
 
-\paragraph{What the metrics measure.}
-Extraction and exposure answer different questions and should not be used
-interchangeably. Extraction asks whether a specific nine-character string can be produced;
-exposure asks how much more likely that string is than an arbitrary one. Our data show the
-two can differ by an entire phase of training, and that a high exposure is necessary but not
-sufficient for extraction. The per-character variant is the most useful single statistic in
-this setting: it does not saturate, it has no estimation error, and the extraction threshold
-(between \num{36} and \num{43} of \num{45} bits) is visible in Figure~\ref{fig:gap}.
-
 \paragraph{Resolution.}
 Ten pairs per bucket mean that extraction accuracies are quantized to \num{0.1} (and
 \num{0.2} for the auxiliary subsets), and the checkpoint interval of \num{2\,000} steps sets
@@ -570,15 +537,6 @@ after}, not as exact steps. The number of insertions is not doubled beyond \num{
 cannot say whether all models would eventually memorize a single-exposure fact; the
 40M model is the closest, with \num{11.9} bits of sampled exposure at one insertion.
 
-\paragraph{The 40M model is short.}
-The three models were trained until the wall-clock budget of the cluster job ran out; the
-2M and 10M models reached \num{128\,898} steps (14 epochs) while the
-40M model stopped at \num{121\,991} steps, \num{5.4}\,\% short. Size comparisons in
-this report are therefore made at matched steps (\num{40\,000} and \num{120\,000}) rather
-than at each model's own final checkpoint. We also observed that the 10M and
-40M models pass their best validation loss at epochs \num{8} and \num{6}
-(\num{0.569} and \num{0.551}) and then overfit, so their final checkpoints are not their
-best language models even though they memorize the most.
 
 \paragraph{The auxiliary objective is not a proof of a retrieval circuit.}
 The improvement on the unaffected pairs is small and not significant at our sample
@@ -622,10 +580,10 @@ Computational resources were provided by the e-INFRA CZ project (ID:90254), supp
 Ministry of Education, Youth and Sports of the Czech Republic. The experiments were run on
 the MetaCentrum infrastructure using Singularity containers.
 
+
 \section*{Code availability}
 The source code, configuration files and evaluation scripts are available at
 \url{https://github.com/samuelkiszka/ZPJa}.
-
 \printbibliography
 
 \end{document}
